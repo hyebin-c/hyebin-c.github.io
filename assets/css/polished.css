@@ -362,7 +362,8 @@ h3 {
 	display: inline;
 	font: inherit;
 	font-size: 0.88em;
-	font-weight: 700;
+	font-style: italic;
+	font-weight: 400;
 	height: auto;
 	letter-spacing: 0;
 	line-height: inherit;
@@ -376,6 +377,16 @@ h3 {
 .inline-more-toggle:focus {
 	background: transparent;
 	color: #273a5f;
+}
+
+.talk-topic-toggle {
+	margin-left: 0;
+}
+
+.talk-date {
+	color: #687386;
+	font-size: 0.88em;
+	font-style: normal;
 }
 
 .inline-more-content {

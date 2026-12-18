@@ -65,7 +65,7 @@
 					<li><a href="#aboutme" class="active">About</a></li>
 					<li><a href="#news">News</a></li>
 					<li><a href="#pub">Publications</a></li>
-					<li><a href="#activities">Service &amp; Patents</a></li>
+					<li><a href="#activities">Activities</a></li>
 					<li><a href="#background">Experience &amp; Education</a></li>
 				</ul>
 			</nav>
@@ -308,12 +308,13 @@
 								</div>
 							</section>
 
-						<!-- service and patents -->
+						<!-- talks, service and patents -->
 						<section id="activities">
 							<div class="container">
-								<h3>Service &amp; Patents</h3>
+								<h3>Activities</h3>
 								<ul class="work-list activity-list">
-									<li><strong>Academic Service</strong><span>Reviewer, ACL Rolling Review (ARR) — Aug &amp; Oct 2026</span></li>
+									<li><strong>Talks</strong><span>Guest Lecture @ MOBI0224-002 KNU &middot; <time class="talk-date" datetime="2026-12">Dec 2026</time> &middot; <button class="inline-more-toggle talk-topic-toggle" type="button" aria-expanded="false" aria-controls="talk-topic" data-toggle-label="topic">topic</button><span id="talk-topic" class="inline-more-content" hidden>How Do Audio-Language Models Use Sound?</span></span></li>
+									<li><strong>Academic Service</strong><span>Reviewer &middot; ARR 2026</span></li>
 									<li><strong>Patents</strong><span>Co-inventor on 7 U.S. patent applications — details withheld pending publication</span></li>
 								</ul>
 							</div>
@@ -755,7 +756,7 @@ print 'It took ' + i + ' iterations to sort the deck.';</code></pre>
 
 							content.hidden = expanded;
 							button.setAttribute('aria-expanded', String(!expanded));
-							button.textContent = expanded ? 'more' : 'less';
+							button.textContent = button.dataset.toggleLabel || (expanded ? 'more' : 'less');
 						});
 					});
 				}());
