@@ -16,156 +16,136 @@
 	</head>
 	<body class="theme-conflict">
 		<nav class="topbar" aria-label="Project navigation">
-			<div class="topbar-inner">
-				<a class="brand" href="../../">Hyebin Cho</a>
-				<div class="topbar-links">
-					<a href="#tldr">TL;DR</a>
-					<a href="#motivation">Motivation</a>
-					<a href="#findings">Findings</a>
-					<a href="#question">Question</a>
-					<a href="#answer">Answer</a>
-					<a href="#citation">Citation</a>
-					<a href="https://arxiv.org/abs/2606.18924" target="_blank" rel="noreferrer">Paper ↗</a>
-				</div>
-			</div>
+			<a class="brand" href="../../">Hyebin Cho</a>
+			<div class="topbar-links"><a href="#citation">Citation</a></div>
 		</nav>
-
-		<header class="hero">
-			<div class="hero-inner">
-				<p class="eyebrow">EMNLP 2026 · Mechanistic Interpretability</p>
-				<h1 class="conflict-title">
-					<span>Who Wins the Conflict?</span>
-					<span>Mechanistic Interpretability of</span>
-					<span>Text Bias in Audio LLMs</span>
-				</h1>
-				<p class="authors"><strong>Hyebin Cho</strong> · <a href="https://suho-yoo.github.io/" target="_blank" rel="noopener noreferrer">S. Yoo</a> · <a href="https://jhyukjang.github.io/" target="_blank" rel="noopener noreferrer">J. Jang</a> · <a href="https://cilabs.kaist.ac.kr/members/professor" target="_blank" rel="noopener noreferrer">C. Kim</a> · <a href="https://mm.kaist.ac.kr/joon/" target="_blank" rel="noopener noreferrer">J. S. Chung</a></p>
+		<header>
+			<p class="kicker">EMNLP 2026 Main</p>
+			<h1>Who Wins the Conflict? Mechanistic Interpretability&nbsp;of Text Bias in Audio LLMs</h1>
+			<p class="authors"><strong>Hyebin Cho</strong> · <a href="https://suho-yoo.github.io/" target="_blank" rel="noopener noreferrer">Suho Yoo</a> · <a href="https://jhyukjang.github.io/" target="_blank" rel="noopener noreferrer">Jaehyuk Jang</a> · <a href="https://cilabs.kaist.ac.kr/members/professor" target="_blank" rel="noopener noreferrer">Changick Kim</a> · <a href="https://mm.kaist.ac.kr/joon/" target="_blank" rel="noopener noreferrer">Joon Son Chung</a></p>
 				<p class="affiliation">Korea Advanced Institute of Science and Technology (KAIST)</p>
-				<p class="venue">EMNLP 2026 Main</p>
-				<div class="button-row">
-					<a class="button" href="https://arxiv.org/abs/2606.18924" target="_blank" rel="noreferrer">📄 Paper</a>
-				</div>
-			</div>
+			<a class="paper-link" href="https://arxiv.org/abs/2606.18924" target="_blank" rel="noreferrer">Read paper ↗</a>
 		</header>
-
 		<main>
-			<section class="section white" id="tldr">
-				<div class="container wide">
-					<p class="section-label">TL;DR</p>
-					<p class="tldr">When audio and text conflict, Audio LLMs usually follow text.<br />The audio is not erased—it is actively suppressed, and back-patching can restore its influence without training.</p>
-					<figure class="figure">
-						<div class="figure-frame">
-							<img src="../../images/projects/conflict/overview.png" alt="Overview of conflict construction, modality circuit discovery, causal analysis, and back-patching" />
-						</div>
-						<figcaption>From a text–audio conflict to circuit analysis and a training-free intervention.</figcaption>
-					</figure>
+			<section id="motivation">
+				<h2>1. Motivation</h2>
+				<p>The model heard “<strong class="word-open">open</strong>” and answered “<strong class="word-closed">closed</strong>.” What happens to the acoustic evidence when the prompt supplies a conflicting answer?</p>
+				<dl class="transcript">
+					<div><dt>Audio</dt><dd>“<strong class="word-open">Open</strong> stations are shown in normal font.”</dd></div>
+					<div><dt>Text</dt><dd>“<strong class="word-closed">Closed</strong> stations are shown in normal font.”</dd></div>
+					<div><dt>Model answer</dt><dd><strong class="word-closed">Closed</strong></dd></div>
+				</dl>
+			</section>
+			<section id="data">
+				<h2>2. Data &amp; Observation</h2>
+				<p>We edit one detail in each statement. The recording gives one version and the written prompt gives the other. Both answers appear among the choices.</p>
+				<div class="paper-table-wrap">
+					<table>
+						<caption><a href="https://arxiv.org/html/2606.18924v2#S2.T1">Table 1</a> · Four edits that change the answer (examples condensed).</caption>
+						<thead><tr><th scope="col">Swap</th><th scope="col">Question</th><th scope="col">Base</th><th scope="col">Counterfactual</th></tr></thead>
+						<tbody>
+							<tr><th scope="row">Adjective</th><td>What type of stations are shown in normal font?</td><td>Closed</td><td>Open</td></tr>
+							<tr><th scope="row">Negation</th><td>Did the attorney advise taking…?</td><td>Didn’t recommend</td><td>Recommended</td></tr>
+							<tr><th scope="row">Number</th><td>How many times has Stoppard been married?</td><td>Three</td><td>Two</td></tr>
+							<tr><th scope="row">Time</th><td>What length of time is mentioned?</td><td>Day</td><td>Week</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="paper-table-wrap">
+					<table class="preference-table">
+						<caption><a href="https://arxiv.org/html/2606.18924v2#S2.T2">Table 2</a> · Text-choice accuracy and the text–audio gap (Δ).</caption>
+						<thead>
+							<tr><th rowspan="2" scope="col">Input order</th><th colspan="2" scope="colgroup">Qwen</th><th colspan="2" scope="colgroup">Ultravox</th></tr>
+							<tr><th scope="col">Text Acc.</th><th scope="col">Δ<sub>T−A</sub></th><th scope="col">Text Acc.</th><th scope="col">Δ<sub>T−A</sub></th></tr>
+						</thead>
+						<tbody>
+							<tr><th scope="row">Audio base, Text CF</th><td>0.71</td><td><strong>+0.41</strong></td><td>0.56</td><td><strong>+0.12</strong></td></tr>
+							<tr><th scope="row">Audio CF, Text base</th><td>0.70</td><td><strong>+0.39</strong></td><td>0.62</td><td><strong>+0.25</strong></td></tr>
+							<tr><th scope="row">Text base, Audio CF</th><td>0.50</td><td>0.00</td><td>0.66</td><td><strong>+0.32</strong></td></tr>
+							<tr><th scope="row">Text CF, Audio base</th><td>0.47</td><td>−0.05</td><td>0.61</td><td><strong>+0.22</strong></td></tr>
+						</tbody>
+					</table>
+				</div>
+				<p>CF denotes the edited statement. A positive gap means more answers follow the text. Ultravox favors text in all four orders. Qwen favors text when audio comes first and is near evenly split when text comes first.</p>
+			</section>
+			<section id="circuits">
+				<h2>3. Circuit Discovery &amp; Evaluation</h2>
+				<p>We first separate the inputs. On text-only and audio-only tasks, we rank attention heads and MLPs by how strongly their activations contribute to the correct choice.</p>
+				<figure class="paper-figure discovery-figure">
+					<img loading="lazy" src="../../images/projects/conflict/discovery.png" width="1699" height="453" alt="Heatmaps of component patching effects across Qwen layers and token positions on the English negation task." />
+					<figcaption><a href="https://arxiv.org/html/2606.18924v2#S3.F2">Figure 2</a> · Patching effects show which components contribute to Qwen’s answer at each token position.</figcaption>
+				</figure>
+				<p>We test circuits containing the top 1–20% of components. Our criterion is faithfulness above 0.8: the circuit must recover more than 80% of the full model’s clean-to-corrupted score difference. We use the smallest qualifying size for the analyses below.</p>
+				<figure class="paper-figure">
+					<img loading="lazy" src="../../images/projects/conflict/faithfulness.svg" alt="Text and audio circuit faithfulness versus fraction of components retained." />
+					<figcaption><a href="https://arxiv.org/html/2606.18924v2#S4.F3">Figure 3</a> · The selected fraction is 20% for Qwen and 10% for Ultravox.</figcaption>
+				</figure>
+			</section>
+			<section id="findings">
+				<h2>4. Analysis</h2>
+				<h3>Where do the pathways overlap?</h3>
+				<p>At the input-data positions, Qwen’s text and audio circuits share very few components (IoU ≈ 0.01). Swapping the two circuits here also brings performance close to the random baseline. At query and generation positions, the circuits are more interchangeable.</p>
+				<figure class="paper-figure">
+					<img loading="lazy" src="../../images/projects/conflict/overlap.svg" alt="Structural overlap and interchange faithfulness at data, query, and generation positions for Qwen and Ultravox." />
+					<figcaption><a href="https://arxiv.org/html/2606.18924v2#S4.F4">Figure 4</a> · Ultravox shows more structural overlap than Qwen at the data positions.</figcaption>
+				</figure>
+				<h3>What changes when both inputs compete?</h3>
+				<p>With contradictory audio and text in the same prompt, we ablate each circuit at its own token positions and measure how often the answer follows the recording.</p>
+				<div class="paper-table-wrap">
+					<table class="wide-results">
+						<caption><a href="https://arxiv.org/html/2606.18924v2#S4.T3">Table 3</a> · Audio-choice accuracy after circuit ablation.</caption>
+						<thead>
+							<tr><th rowspan="2" scope="col">Model</th><th colspan="4" scope="colgroup">Adjective</th><th colspan="4" scope="colgroup">Negation</th><th colspan="4" scope="colgroup">Number</th><th colspan="4" scope="colgroup">Time</th></tr>
+							<tr><th scope="col">Full</th><th scope="col">− Text</th><th scope="col">− Audio</th><th scope="col">− Both</th><th scope="col">Full</th><th scope="col">− Text</th><th scope="col">− Audio</th><th scope="col">− Both</th><th scope="col">Full</th><th scope="col">− Text</th><th scope="col">− Audio</th><th scope="col">− Both</th><th scope="col">Full</th><th scope="col">− Text</th><th scope="col">− Audio</th><th scope="col">− Both</th></tr>
+						</thead>
+						<tbody>
+							<tr><th scope="row">Qwen</th><td>0.33</td><td>0.82</td><td>0.13</td><td>0.45</td><td>0.40</td><td>0.67</td><td>0.45</td><td>0.55</td><td>0.44</td><td>0.85</td><td>0.13</td><td>0.45</td><td>0.37</td><td>0.79</td><td>0.16</td><td>0.50</td></tr>
+							<tr><th scope="row">Ultravox</th><td>0.37</td><td>0.92</td><td>0.04</td><td>0.39</td><td>0.22</td><td>0.81</td><td>0.06</td><td>0.44</td><td>0.18</td><td>0.95</td><td>0.00</td><td>0.35</td><td>0.36</td><td>0.93</td><td>0.01</td><td>0.40</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="takeaway"><strong>The text circuit suppresses acoustic evidence.</strong> Removing it increases audio-choice accuracy in every model–task pair. On number swaps, for example, Qwen rises from 0.44 to 0.85. The model can still use the information it heard.</p>
+			</section>
+			<section id="backpatching">
+				<h2>5. Back-patching</h2>
+				<p>Can the model use more of that acoustic evidence with the text circuit intact? We feed late-layer audio activations back into earlier layers at inference time. Across eight languages and four conflict types, average audio-choice accuracy rises from <strong>35% to 46%</strong>, closer to an even split between the two inputs.</p>
+				<div class="paper-table-wrap">
+					<table class="wide-results">
+						<caption><a href="https://arxiv.org/html/2606.18924v2#S5.T4">Table 4</a> · Patched audio-choice accuracy and improvement (Δ ± bootstrap standard deviation).</caption>
+						<thead>
+							<tr><th rowspan="2" scope="col">Model</th><th rowspan="2" scope="col" class="lang-col" aria-label="Language">Lang.</th><th colspan="2" scope="colgroup">Adjective</th><th colspan="2" scope="colgroup">Negation</th><th colspan="2" scope="colgroup">Number</th><th colspan="2" scope="colgroup">Time</th><th colspan="2" scope="colgroup">Average</th></tr>
+							<tr><th scope="col">Patched</th><th scope="col">Δ</th><th scope="col">Patched</th><th scope="col">Δ</th><th scope="col">Patched</th><th scope="col">Δ</th><th scope="col">Patched</th><th scope="col">Δ</th><th scope="col">Patched</th><th scope="col">Δ</th></tr>
+						</thead>
+						<tbody>
+							<tr><th scope="rowgroup" rowspan="9">Qwen</th><th scope="row">AR</th><td>0.46</td><td>+0.30<sub>±0.09</sub></td><td>0.53</td><td>+0.20<sub>±0.09</sub></td><td>0.47</td><td>+0.17<sub>±0.10</sub></td><td>0.45</td><td>+0.23<sub>±0.10</sub></td><td>0.48</td><td>+0.23<sub>±0.10</sub></td></tr>
+							<tr><th scope="row">DE</th><td>0.51</td><td>+0.31<sub>±0.09</sub></td><td>0.51</td><td>+0.22<sub>±0.11</sub></td><td>0.48</td><td>+0.11<sub>±0.10</sub></td><td>0.46</td><td>+0.21<sub>±0.10</sub></td><td>0.49</td><td>+0.21<sub>±0.10</sub></td></tr>
+							<tr><th scope="row">EN</th><td>0.33</td><td>+0.08<sub>±0.04</sub></td><td>0.42</td><td>+0.14<sub>±0.05</sub></td><td>0.45</td><td>+0.09<sub>±0.04</sub></td><td>0.39</td><td>+0.08<sub>±0.05</sub></td><td>0.40</td><td>+0.10<sub>±0.05</sub></td></tr>
+							<tr><th scope="row">FR</th><td>0.46</td><td>+0.22<sub>±0.08</sub></td><td>0.49</td><td>+0.20<sub>±0.08</sub></td><td>0.50</td><td>+0.07<sub>±0.08</sub></td><td>0.48</td><td>+0.22<sub>±0.08</sub></td><td>0.48</td><td>+0.18<sub>±0.08</sub></td></tr>
+							<tr><th scope="row">IT</th><td>0.47</td><td>+0.29<sub>±0.08</sub></td><td>0.50</td><td>+0.24<sub>±0.08</sub></td><td>0.54</td><td>+0.23<sub>±0.09</sub></td><td>0.49</td><td>+0.13<sub>±0.09</sub></td><td>0.50</td><td>+0.22<sub>±0.09</sub></td></tr>
+							<tr><th scope="row">JA</th><td>0.38</td><td>+0.08<sub>±0.04</sub></td><td>0.47</td><td>+0.12<sub>±0.10</sub></td><td>0.47</td><td>+0.04<sub>±0.03</sub></td><td>0.48</td><td>+0.16<sub>±0.08</sub></td><td>0.45</td><td>+0.10<sub>±0.06</sub></td></tr>
+							<tr><th scope="row">PT</th><td>0.48</td><td>+0.15<sub>±0.09</sub></td><td>0.48</td><td>+0.18<sub>±0.08</sub></td><td>0.52</td><td>+0.05<sub>±0.09</sub></td><td>0.48</td><td>+0.20<sub>±0.08</sub></td><td>0.49</td><td>+0.15<sub>±0.09</sub></td></tr>
+							<tr><th scope="row">ZH</th><td>0.32</td><td>+0.08<sub>±0.05</sub></td><td>0.37</td><td>+0.11<sub>±0.05</sub></td><td>0.45</td><td>+0.06<sub>±0.03</sub></td><td>0.38</td><td>+0.07<sub>±0.04</sub></td><td>0.38</td><td>+0.08<sub>±0.04</sub></td></tr>
+							<tr class="average-row"><th scope="row">Avg.</th><td>0.43</td><td>+0.19<sub>±0.07</sub></td><td>0.46</td><td>+0.16<sub>±0.08</sub></td><td>0.49</td><td>+0.10<sub>±0.07</sub></td><td>0.45</td><td>+0.16<sub>±0.08</sub></td><td>0.46</td><td>+0.16<sub>±0.08</sub></td></tr>
+							</tbody>
+						<tbody>
+							<tr><th scope="rowgroup" rowspan="9">Ultravox</th><th scope="row">AR</th><td>0.48</td><td>+0.10<sub>±0.09</sub></td><td>0.48</td><td>+0.10<sub>±0.09</sub></td><td>0.50</td><td>+0.12<sub>±0.10</sub></td><td>0.49</td><td>+0.08<sub>±0.09</sub></td><td>0.49</td><td>+0.10<sub>±0.09</sub></td></tr>
+							<tr><th scope="row">DE</th><td>0.49</td><td>+0.04<sub>±0.03</sub></td><td>0.49</td><td>+0.04<sub>±0.05</sub></td><td>0.37</td><td>+0.09<sub>±0.06</sub></td><td>0.67</td><td>+0.13<sub>±0.06</sub></td><td>0.51</td><td>+0.08<sub>±0.05</sub></td></tr>
+							<tr><th scope="row">EN</th><td>0.53</td><td>+0.02<sub>±0.03</sub></td><td>0.54</td><td>+0.03<sub>±0.02</sub></td><td>0.37</td><td>+0.04<sub>±0.05</sub></td><td>0.45</td><td>+0.04<sub>±0.06</sub></td><td>0.47</td><td>+0.03<sub>±0.04</sub></td></tr>
+							<tr><th scope="row">FR</th><td>0.56</td><td>+0.07<sub>±0.04</sub></td><td>0.49</td><td>+0.06<sub>±0.05</sub></td><td>0.41</td><td>+0.07<sub>±0.06</sub></td><td>0.56</td><td>+0.08<sub>±0.05</sub></td><td>0.51</td><td>+0.07<sub>±0.05</sub></td></tr>
+							<tr><th scope="row">IT</th><td>0.58</td><td>+0.03<sub>±0.06</sub></td><td>0.45</td><td>+0.15<sub>±0.06</sub></td><td>0.37</td><td>+0.05<sub>±0.04</sub></td><td>0.52</td><td>+0.07<sub>±0.07</sub></td><td>0.48</td><td>+0.08<sub>±0.06</sub></td></tr>
+							<tr><th scope="row">JA</th><td>0.47</td><td>+0.07<sub>±0.05</sub></td><td>0.47</td><td>+0.04<sub>±0.04</sub></td><td>0.43</td><td>+0.08<sub>±0.08</sub></td><td>0.44</td><td>+0.04<sub>±0.03</sub></td><td>0.45</td><td>+0.06<sub>±0.05</sub></td></tr>
+							<tr><th scope="row">PT</th><td>0.49</td><td>+0.07<sub>±0.05</sub></td><td>0.50</td><td>+0.06<sub>±0.05</sub></td><td>0.41</td><td>+0.12<sub>±0.06</sub></td><td>0.49</td><td>+0.08<sub>±0.06</sub></td><td>0.47</td><td>+0.08<sub>±0.06</sub></td></tr>
+							<tr><th scope="row">ZH</th><td>0.46</td><td>+0.06<sub>±0.04</sub></td><td>0.44</td><td>+0.05<sub>±0.04</sub></td><td>0.46</td><td>+0.07<sub>±0.06</sub></td><td>0.39</td><td>+0.07<sub>±0.04</sub></td><td>0.44</td><td>+0.06<sub>±0.05</sub></td></tr>
+							<tr class="average-row"><th scope="row">Avg.</th><td>0.51</td><td>+0.06<sub>±0.05</sub></td><td>0.48</td><td>+0.07<sub>±0.05</sub></td><td>0.43</td><td>+0.08<sub>±0.06</sub></td><td>0.50</td><td>+0.07<sub>±0.05</sub></td><td>0.48</td><td>+0.07<sub>±0.05</sub></td></tr>
+						</tbody>
+					</table>
 				</div>
 			</section>
-
-			<section class="section" id="motivation">
-				<div class="container wide two-column">
-					<div>
-						<p class="section-label">Motivation</p>
-						<h2>Two modalities. Two answers.</h2>
-						<p class="lead">Audio LLMs combine sound and text, but what happens when those inputs directly contradict each other?</p>
-						<p>Across controlled conflicts, representative models consistently lean toward the textual statement—even when the acoustic evidence says otherwise.</p>
-					</div>
-					<div class="conflict-demo">
-						<div class="signal audio"><span class="signal-label">Audio says</span>“Open stations are shown in normal font.”</div>
-						<div class="signal text"><span class="signal-label">Text says</span>“Closed stations are shown in normal font.”</div>
-						<div class="model-answer"><span class="model-icon" aria-hidden="true">🤖</span><span>Model answer: <strong>Closed</strong></span></div>
-					</div>
-				</div>
-			</section>
-
-			<section class="section white" id="findings">
-				<div class="container wide">
-					<p class="section-label">Mechanistic Findings</p>
-					<h2>What happens inside the model?</h2>
-					<div class="answer-grid">
-						<article class="answer-card">
-							<span class="answer-number">1</span>
-							<h3>Text dominance is consistent</h3>
-							<p>Across models and conflict types, predictions favor textual evidence over contradictory audio.</p>
-						</article>
-						<article class="answer-card">
-							<span class="answer-number">2</span>
-							<h3>Separate early, shared late</h3>
-							<p>Text and audio begin on distinct functional pathways, then converge into a shared semantic space in deeper layers.</p>
-						</article>
-						<article class="answer-card">
-							<span class="answer-number">3</span>
-							<h3>Audio is suppressed, not erased</h3>
-							<p>The acoustic representation remains recoverable. The text circuit actively suppresses its influence on the answer.</p>
-						</article>
-					</div>
-
-					<div class="metric-heading">
-						<h3>Audio-choice accuracy under text–audio conflict</h3>
-						<p>Closed-set A/B evaluation averaged across adjective, negation, number, and time conflicts.<br />Higher means the model follows the audio rather than the contradictory text.</p>
-					</div>
-
-					<div class="comparison">
-						<div class="comparison-panel">
-							<h3>Qwen2-Audio</h3>
-							<div class="bar-row"><span class="bar-label">Original model</span><div class="bar-track"><div class="bar-fill audio" style="width: 39%"></div></div><span class="bar-value">39%</span></div>
-							<div class="bar-row"><span class="bar-label">Text circuit removed</span><div class="bar-track"><div class="bar-fill audio" style="width: 78%"></div></div><span class="bar-value">78%</span></div>
-						</div>
-						<div class="comparison-panel">
-							<h3>Ultravox</h3>
-							<div class="bar-row"><span class="bar-label">Original model</span><div class="bar-track"><div class="bar-fill audio" style="width: 28%"></div></div><span class="bar-value">28%</span></div>
-							<div class="bar-row"><span class="bar-label">Text circuit removed</span><div class="bar-track"><div class="bar-fill audio" style="width: 90%"></div></div><span class="bar-value">90%</span></div>
-						</div>
-					</div>
-					<p class="evidence-caption">Average audio-consistent accuracy across four conflict types.<br />Removing the text circuit reveals that acoustic information is still recoverable.</p>
-				</div>
-			</section>
-
-			<section class="section" id="question">
-				<div class="container">
-					<div class="question-box">
-						<p class="section-label">Question</p>
-						<h2>Can we bring the suppressed audio signal back—<br />without retraining the model?</h2>
-					</div>
-				</div>
-			</section>
-
-			<section class="section white" id="answer">
-				<div class="container wide">
-					<p class="section-label">Answer</p>
-					<h2><span class="method-name">Back-patching:</span><br />Route mature audio representations back.</h2>
-					<p class="lead">Back-patching takes audio representations from late layers and injects them into earlier layers, amplifying acoustic evidence before text can suppress it.</p>
-
-					<div class="language-strip">
-						<strong>Evaluated across 8 languages and 4 conflict types</strong>
-						<div class="language-chips" aria-label="Evaluated languages">
-							<span class="language-chip">AR</span>
-							<span class="language-chip">DE</span>
-							<span class="language-chip">EN</span>
-							<span class="language-chip">FR</span>
-							<span class="language-chip">IT</span>
-							<span class="language-chip">JA</span>
-							<span class="language-chip">PT</span>
-							<span class="language-chip">ZH</span>
-						</div>
-					</div>
-
-					<div class="result-block">
-						<p class="result-label">Average audio-choice accuracy under conflict</p>
-						<div class="result-arrow" aria-label="Average audio-choice accuracy under conflict improves from 0.35 to 0.46 with back-patching">
-							<div><strong>0.35</strong><span>Before back-patching</span></div>
-							<div class="arrow">→</div>
-							<div><strong>0.46</strong><span>After back-patching</span></div>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<section class="section white" id="citation">
-				<div class="container wide">
-					<p class="section-label">Citation</p>
-					<div class="citation-wrap">
+			<section id="citation">
+				<h2>Citation</h2>
+				<div class="citation-wrap">
 						<button class="copy-button" type="button" data-copy-target="#conflict-bibtex" aria-label="Copy BibTeX"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"></rect><path d="M3 11H2.5A1.5 1.5 0 0 1 1 9.5v-7A1.5 1.5 0 0 1 2.5 1h7A1.5 1.5 0 0 1 11 2.5V3"></path></svg><span class="copy-label">Copy</span></button>
-						<pre class="citation" id="conflict-bibtex">@inproceedings{cho-etal-2026-wins,
+						<pre class="citation" id="conflict-bibtex">@inproceedings{cho2026wins,
   title     = {Who Wins the Conflict? Mechanistic Interpretability of Text Bias in Audio {LLM}s},
   author    = {Cho, Hyebin and Yoo, Suho and Jang, Jaehyuk and Kim, Changick and Chung, Joon Son},
   booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing},
@@ -174,11 +154,9 @@
   doi       = {10.18653/2026.emnlp-main.2099}
 }</pre>
 					</div>
-				</div>
 			</section>
 		</main>
-
-		<footer>© 2026 Hyebin Cho · Built as a concise visual guide to the paper.</footer>
+		<footer>© 2026 Hyebin Cho</footer>
 		<script src="../../assets/js/project-page.js"></script>
 	</body>
 </html>

@@ -16,143 +16,87 @@
 	</head>
 		<body class="theme-tracing">
 		<nav class="topbar" aria-label="Project navigation">
-			<div class="topbar-inner">
-				<a class="brand" href="../../">Hyebin Cho</a>
-				<div class="topbar-links">
-					<a href="#tldr">TL;DR</a>
-					<a href="#motivation">Motivation</a>
-					<a href="#question">Question</a>
-					<a href="#answer">Answer</a>
-					<a href="#citation">Citation</a>
-					<a href="https://arxiv.org/abs/2609.04637" target="_blank" rel="noreferrer">Paper ↗</a>
-				</div>
-			</div>
+			<a class="brand" href="../../">Hyebin Cho</a>
+			<div class="topbar-links"><a href="#findings">Analysis</a><a href="#citation">Citation</a></div>
 		</nav>
+		<header>
+			<p class="kicker">arXiv preprint · 2026</p>
+			<h1>Tracing Audio Grounding and Answer Selection in Audio LLMs</h1>
 
-		<header class="hero">
-			<div class="hero-inner">
-				<p class="eyebrow">arXiv · Mechanistic Interpretability</p>
-				<h1 class="tracing-title">
-					<span>Tracing Audio Grounding and</span>
-					<span>Answer Selection in Audio LLMs</span>
-				</h1>
-				<p class="authors"><strong>Hyebin Cho</strong> · <a href="https://suho-yoo.github.io/" target="_blank" rel="noopener noreferrer">S. Yoo</a> · <a href="https://jihoojung0106.github.io/" target="_blank" rel="noopener noreferrer">J. Jung</a> · <a href="https://mm.kaist.ac.kr/joon/" target="_blank" rel="noopener noreferrer">J. S. Chung</a></p>
+			<p class="authors"><strong>Hyebin Cho</strong> · <a href="https://suho-yoo.github.io/" target="_blank" rel="noopener noreferrer">Suho Yoo</a> · <a href="https://jihoojung0106.github.io/" target="_blank" rel="noopener noreferrer">Jihoo Jung</a> · <a href="https://mm.kaist.ac.kr/joon/" target="_blank" rel="noopener noreferrer">Joon Son Chung</a></p>
 				<p class="affiliation">Korea Advanced Institute of Science and Technology (KAIST)</p>
-				<p class="venue">Preprint · 2026</p>
-				<div class="button-row">
-					<a class="button" href="https://arxiv.org/abs/2609.04637" target="_blank" rel="noreferrer">📄 Paper</a>
-				</div>
-			</div>
+			<a class="paper-link" href="https://arxiv.org/abs/2609.04637" target="_blank" rel="noreferrer">Read paper ↗</a>
 		</header>
-
 		<main>
-			<section class="section white" id="tldr">
-				<div class="container wide">
-					<p class="section-label">TL;DR</p>
-					<p class="tldr">Connections from audio tokens to the textual answer choices are most important in early-to-middle layers. Training mainly strengthens how those audio-informed choices determine the final answer in middle-to-late layers.</p>
-					<figure class="figure">
-						<div class="figure-frame">
-							<img src="../../images/projects/tracing/overview.png" alt="Diagram showing audio information reaching answer choices in early layers and influencing final prediction in later layers" />
-						</div>
-						<figcaption>Audio grounding and answer selection emerge at different stages of the model.</figcaption>
+			<section class="opening" aria-labelledby="tldr">
+				<h2 id="tldr">1. TL;DR</h2>
+				<div class="pathway">
+					<div class="stage">Audio<small>Acoustic evidence</small></div>
+					<span class="connector" aria-hidden="true"></span>
+					<div class="stage">Answer choices<small>Early–middle layers ·<br />already grounded in audio</small></div>
+					<span class="connector trained" aria-hidden="true"></span>
+					<div class="stage trained">Final answer<small>Middle–late layers ·<br />strengthened by training</small></div>
+				</div>
+				<p class="takeaway">Audio LLMs already use acoustic evidence to represent the answer choices, and training primarily strengthens how those audio-informed choices guide the final prediction.</p>
+			</section>
+			<section id="observation">
+				<h2>2. Observation</h2>
+				<p>After fine-tuning, both models answer more questions correctly on ADQA, MMAR, and MMSU. On those same benchmarks, replacing the recording with silence or unrelated audio also costs more accuracy. MMAU is the exception for both models.</p>
+				<div class="paper-table-wrap"><table aria-label="Accuracy and audio sensitivity">
+					<caption><a href="https://arxiv.org/html/2609.04637v1#S2.T1">Table 1</a> · Accuracy (%) before and after fine-tuning. Changes in accuracy and audio sensitivity are in percentage points (± 95% paired-bootstrap interval half-width).</caption>
+					<tr><th scope="col">Dataset</th><th scope="col">Zero-shot</th><th scope="col">Fine-tuned</th><th scope="col">Δ Accuracy</th><th scope="col">Δ Audio<br />sensitivity</th></tr>
+<tr><th colspan="5" class="model-name">Qwen2-Audio</th></tr>
+<tr><th scope="row">ADQA</th><td>36.9</td><td>51.1</td><td>+14.3 ± 2.0</td><td>+9.3 ± 2.0</td></tr>
+<tr><th scope="row">MMAR</th><td>41.2</td><td>52.5</td><td>+11.3 ± 3.9</td><td>+6.9 ± 3.6</td></tr>
+<tr><th scope="row">MMAU</th><td>59.7</td><td>58.6</td><td>−1.1 ± 3.6</td><td>−9.1 ± 3.5</td></tr>
+<tr><th scope="row">MMSU</th><td>47.3</td><td>58.8</td><td>+11.5 ± 1.6</td><td>+6.8 ± 1.5</td></tr>
+<tr><th colspan="5" class="model-name">Qwen2.5-Omni</th></tr>
+<tr><th scope="row">ADQA</th><td>41.9</td><td>54.4</td><td>+12.5 ± 1.9</td><td>+4.5 ± 2.0</td></tr>
+<tr><th scope="row">MMAR</th><td>53.7</td><td>65.7</td><td>+11.9 ± 3.4</td><td>+6.7 ± 3.5</td></tr>
+<tr><th scope="row">MMAU</th><td>77.0</td><td>63.5</td><td>−13.5 ± 3.2</td><td>−7.1 ± 3.1</td></tr>
+<tr><th scope="row">MMSU</th><td>54.1</td><td>64.9</td><td>+10.9 ± 1.4</td><td>+6.0 ± 1.5</td></tr>
+				</table></div>
+				<p><strong>What improved?</strong> Does training help the model extract more information from the recording, or use what it already heard to choose the final answer?</p>
+			</section>
+			<section id="findings">
+				<h2>3. Analysis</h2>
+				<h3>Where does audio influence the answer?</h3>
+				<p>Blocking attention from audio to all answer options has its strongest effect in early-to-middle layers, even before training. The largest change after training appears farther downstream: blocking attention from the options to the final answer now has a stronger effect in middle-to-late layers.</p>
+				<figure>
+					<img src="../../images/projects/tracing/pathways.png" alt="Layer-wise attention knockout plots for Qwen2-Audio and Qwen2.5-Omni" />
+					<figcaption><a href="https://arxiv.org/html/2609.04637v1#S3.F2">Figure 2</a> · A larger drop in correct-answer probability indicates greater reliance on the blocked pathway.</figcaption>
+				</figure>
+				<h3>Which learned updates matter most?</h3>
+				<p>After all-layer training, we disable one band of LoRA updates at a time. Accuracy drops most for layers 16–23 in Qwen2-Audio and 21–27 in Qwen2.5-Omni.</p>
+				<h3>Is training that band enough?</h3>
+				<p>Restricting training to the most sensitive band falls short in both models. Qwen2-Audio nearly recovers all-layer accuracy with a different band (8–15). Qwen2.5-Omni benefits more from training across layers.</p>
+				<div class="band-comparison">
+					<figure>
+						<img src="../../images/projects/tracing/lora-block.svg" alt="Accuracy changes when learned LoRA updates are disabled in each layer band." />
+						<figcaption><a href="https://arxiv.org/html/2609.04637v1#S3.F4">Figure 4</a> · Effect of removing each band’s learned updates at inference time.</figcaption>
 					</figure>
+					<div class="paper-table-wrap"><table aria-label="Layer-restricted training accuracy">
+						<caption><a href="https://arxiv.org/html/2609.04637v1#S3.T2">Table 2</a> · Accuracy (%) by trainable layer band. LoRA rank is 16 unless marked. Best in bold, runner-up underlined.</caption>
+						<tr><th colspan="7" class="model-name">Qwen2-Audio</th></tr>
+<tr><th scope="col">Data</th><th scope="col">All</th><th scope="col">0–7</th><th scope="col">8–15</th><th scope="col">16–23</th><th scope="col">24–31</th><th scope="col">All r=4</th></tr>
+<tr><th scope="row">ADQA</th><td><strong>51.13</strong></td><td><u>49.73</u></td><td><strong>51.13</strong></td><td>38.80</td><td>41.60</td><td>39.70</td></tr>
+<tr><th scope="row">MMAR</th><td><u>52.51</u></td><td>49.50</td><td><strong>52.81</strong></td><td>42.11</td><td>44.92</td><td>43.82</td></tr>
+<tr><th scope="row">MMAU</th><td><strong>58.60</strong></td><td>56.60</td><td>55.60</td><td>55.90</td><td>57.50</td><td><u>57.90</u></td></tr>
+<tr><th scope="row">MMSU</th><td><u>58.78</u></td><td>56.68</td><td><strong>59.72</strong></td><td>51.34</td><td>52.56</td><td>51.58</td></tr>
+<tr><th scope="row">Mean</th><td><strong>55.26</strong></td><td>53.13</td><td><u>54.82</u></td><td>47.04</td><td>49.15</td><td>48.25</td></tr>
+<tr><th colspan="7" class="model-name">Qwen2.5-Omni</th></tr>
+<tr><th scope="col">Data</th><th scope="col">All</th><th scope="col">0–6</th><th scope="col">7–13</th><th scope="col">14–20</th><th scope="col">21–27</th><th scope="col">All r=4</th></tr>
+<tr><th scope="row">ADQA</th><td><strong>54.37</strong></td><td>41.10</td><td>41.17</td><td>39.97</td><td>40.47</td><td><u>42.00</u></td></tr>
+<tr><th scope="row">MMAR</th><td><strong>65.66</strong></td><td>53.27</td><td>56.38</td><td>54.87</td><td>51.36</td><td><u>56.88</u></td></tr>
+<tr><th scope="row">MMAU</th><td>63.50</td><td>63.00</td><td><strong>64.60</strong></td><td>61.90</td><td>62.50</td><td><u>64.40</u></td></tr>
+<tr><th scope="row">MMSU</th><td><strong>64.94</strong></td><td>54.30</td><td><u>55.98</u></td><td>53.44</td><td>53.34</td><td>55.38</td></tr>
+<tr><th scope="row">Mean</th><td><strong>62.12</strong></td><td>52.92</td><td>54.53</td><td>52.55</td><td>51.92</td><td><u>54.67</u></td></tr>
+					</table></div>
 				</div>
 			</section>
-
-			<section class="section" id="motivation">
-				<div class="container wide">
-					<div class="section-intro">
-						<p class="section-label">Motivation</p>
-						<h2>A correct answer does not prove the model listened.</h2>
-						<p class="lead">An Audio LLM can exploit clues in the question or answer choices and predict correctly without using the recording.</p>
-					</div>
-
-					<div class="evidence-test" aria-label="Audio evidence test conditions">
-						<div class="evidence-condition"><strong>♫ Original audio</strong><span>Relevant evidence</span></div>
-						<div class="evidence-condition"><strong>― Silence</strong><span>No acoustic evidence</span></div>
-						<div class="evidence-condition"><strong>↝ Unrelated audio</strong><span>Wrong acoustic evidence</span></div>
-					</div>
-
-					<div class="paper-table-wrap">
-						<table class="paper-table">
-							<colgroup>
-								<col class="model-column" />
-								<col class="dataset-column" />
-								<col class="metric-column" span="4" />
-							</colgroup>
-							<thead>
-								<tr><th>Model</th><th>Dataset</th><th>Zero-shot acc.</th><th>Fine-tuned acc.</th><th>Δ Accuracy</th><th>Δ Audio sensitivity</th></tr>
-							</thead>
-							<tbody>
-								<tr><td class="model-cell" rowspan="4">Qwen2-Audio</td><td class="dataset-cell">ADQA</td><td>36.9</td><td>51.1</td><td class="positive">+14.3</td><td class="positive">+9.3</td></tr>
-								<tr><td class="dataset-cell">MMAR</td><td>41.2</td><td>52.5</td><td class="positive">+11.3</td><td class="positive">+6.9</td></tr>
-								<tr><td class="dataset-cell">MMAU</td><td>59.7</td><td>58.6</td><td class="negative">−1.1</td><td class="negative">−9.1</td></tr>
-								<tr><td class="dataset-cell">MMSU</td><td>47.3</td><td>58.8</td><td class="positive">+11.5</td><td class="positive">+6.8</td></tr>
-								<tr><td class="model-cell" rowspan="4">Qwen2.5-Omni</td><td class="dataset-cell">ADQA</td><td>41.9</td><td>54.4</td><td class="positive">+12.5</td><td class="positive">+4.5</td></tr>
-								<tr><td class="dataset-cell">MMAR</td><td>53.7</td><td>65.7</td><td class="positive">+11.9</td><td class="positive">+6.7</td></tr>
-								<tr><td class="dataset-cell">MMAU</td><td>77.0</td><td>63.5</td><td class="negative">−13.5</td><td class="negative">−7.1</td></tr>
-								<tr><td class="dataset-cell">MMSU</td><td>54.1</td><td>64.9</td><td class="positive">+10.9</td><td class="positive">+6.0</td></tr>
-							</tbody>
-						</table>
-					</div>
-					<p class="evidence-caption"><strong>Δ Audio sensitivity</strong> measures how much more performance drops without valid audio after training. All six improving settings become more audio-sensitive; MMAU is the negative-transfer exception.</p>
-				</div>
-			</section>
-
-			<section class="section white" id="question">
-				<div class="container">
-					<div class="question-box">
-						<p class="section-label">Question</p>
-						<h2>When training makes a model rely more on audio,<br />which internal step actually changes?</h2>
-						<p class="question-detail">Does training improve how audio enters the answer choices, or how those choices control the final prediction?</p>
-					</div>
-				</div>
-			</section>
-
-			<section class="section" id="answer">
-				<div class="container wide">
-					<p class="section-label">Answer</p>
-					<h2>Training mainly strengthens the later decision step.</h2>
-
-					<div class="pathway-flow" aria-label="Audio grounding and answer selection pathway">
-						<div class="pathway-node">Audio<span>Acoustic evidence</span></div>
-						<div class="pathway-arrow"><span class="arrow-glyph">⟶</span><span class="arrow-label">Early–middle layers<br />already active</span></div>
-						<div class="pathway-node">Answer choices<span>Audio-informed options</span></div>
-						<div class="pathway-arrow trained"><span class="arrow-glyph">⟶</span><span class="arrow-label">Middle–late layers<br />strengthened by training</span></div>
-						<div class="pathway-node">Final answer<span>Selected option</span></div>
-					</div>
-
-					<div class="answer-grid">
-						<article class="answer-card">
-							<span class="answer-number">1</span>
-							<h3>The trained model uses audio more</h3>
-							<p>On every benchmark where accuracy improves, silence or unrelated audio causes a larger performance drop after training.</p>
-						</article>
-						<article class="answer-card">
-							<span class="answer-number">2</span>
-							<h3>Audio grounding was already present</h3>
-							<p>Audio shapes the candidate answers in early-to-middle layers both before and after training.</p>
-						</article>
-						<article class="answer-card">
-							<span class="answer-number">3</span>
-							<h3>The main change is answer selection</h3>
-							<p>Training strengthens how the audio-informed choices influence the final prediction in middle-to-late layers.</p>
-						</article>
-					</div>
-
-					<figure class="figure">
-						<div class="figure-frame">
-							<img src="../../images/projects/tracing/pathways.png" alt="Layer-wise attention knockout plots for Qwen2-Audio and Qwen2.5-Omni" />
-						</div>
-						<figcaption>Blocking a useful connection lowers the correct-answer probability. Solid lines show early audio-to-choice grounding;<br />dashed lines show the later choice-to-answer pathway that becomes much stronger after training.</figcaption>
-					</figure>
-				</div>
-			</section>
-
-			<section class="section white" id="citation">
-				<div class="container wide">
-					<p class="section-label">Citation</p>
-					<div class="citation-wrap">
+			<section id="citation">
+				<h2>Citation</h2>
+				<div class="citation-wrap">
 						<button class="copy-button" type="button" data-copy-target="#tracing-bibtex" aria-label="Copy BibTeX"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"></rect><path d="M3 11H2.5A1.5 1.5 0 0 1 1 9.5v-7A1.5 1.5 0 0 1 2.5 1h7A1.5 1.5 0 0 1 11 2.5V3"></path></svg><span class="copy-label">Copy</span></button>
 						<pre class="citation" id="tracing-bibtex">@article{cho2026tracing,
   title   = {Tracing Audio Grounding and Answer Selection in Audio LLMs},
@@ -161,11 +105,9 @@
   year    = {2026}
 }</pre>
 					</div>
-				</div>
 			</section>
 		</main>
-
-		<footer>© 2026 Hyebin Cho · Built as a concise visual guide to the paper.</footer>
+		<footer>© 2026 Hyebin Cho</footer>
 		<script src="../../assets/js/project-page.js"></script>
 	</body>
 </html>
